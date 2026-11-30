@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if refresh %}<meta http-equiv="refresh" content="{{ refresh }}">{% endif %}
+<title>{% block title %}Plex pomocník{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/">Plex pomocník</a>
+  <nav>
+    <a href="/seznam/ke_kontrole">Ke kontrole</a>
+    <a href="/seznam/nenalezeno">Nenalezeno</a>
+    <a href="/seznam/hotovo">Hotovo</a>
+  </nav>
+</header>
+<main>
+{% for msg in flash %}<p class="flash">{{ msg }}</p>{% endfor %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+{% block content %}{% if error %}<p><a class="btn" href="/">Zpět na přehled</a></p>{% endif %}{% endblock %}
+</main>
+</body>
+</html>

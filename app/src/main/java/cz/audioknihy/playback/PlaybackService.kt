@@ -52,6 +52,31 @@ class PlaybackService : MediaLibraryService() {
     private lateinit var mediaSession: MediaLibrarySession
     private lateinit var shake: ShakeDetector
     private var shakeStop: Job? = null
+    private val callResume = CallResume(now = System::currentTimeMillis)
+    private var callWatch: Job? = null
+
+    /** Zvonění, hovor nebo VoIP hovor (WhatsApp, Teams…). */
+    private fun inCall(): Boolean {
+        val am = getSystemService(android.media.AudioManager::class.java) ?: return false
+        return am.mode != android.media.AudioManager.MODE_NORMAL
+    }
+
+    /** Po systémové pauze počká na konec hovoru a přehrávání obnoví. */
+    private fun watchCall() {
+        callWatch?.cancel()
+        callWatch = scope.launch {
+            // režim hovoru se někdy přepne až chvíli po ztrátě zvuku
+            callResume.onSystemPause(inCall())
+            if (!callResume.armed) {
+                kotlinx.coroutines.delay(1_500)
+                callResume.onSystemPause(inCall())
+            }
+            while (callResume.armed) {
+                kotlinx.coroutines.delay(1_000)
+                if (callResume.onTick(inCall())) session.play()
+            }
+        }
+    }
 
     override fun attachBaseContext(newBase: android.content.Context) {
         super.attachBaseContext(cz.audioknihy.ui.AppLocale.wrap(newBase))
@@ -62,6 +87,8 @@ class PlaybackService : MediaLibraryService() {
         facade.onEnded = { scope.launch { session.onBookEnded() } }
         facade.onStoppedPlaying = { scope.launch { session.save("stopped") } }
         facade.onError = { error -> scope.launch { recoverFromError(error) } }
+        facade.onSystemPause = { watchCall() }
+        facade.onUserPlayPause = { callResume.onUserAction() }
         registerNetworkWatch()
 
         val player = AudiobookPlayer(

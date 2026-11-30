@@ -2,3 +2,4 @@
 gradlew text eol=lf
 *.bat text eol=crlf
 *.jar binary
+tools/plex-pomocnik/docker-entrypoint.sh text eol=lf

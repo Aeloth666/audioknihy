@@ -53,7 +53,9 @@ object BookGrouper {
         val folderName = dir.substringAfterLast(sep)
         val albums = placed.map { it.track.albumTitle }.distinct()
         val mergedCds = placed.any { it.disc != 0 }
-        val title = if (!mergedCds && albums.size == 1 && albums[0].isNotBlank()) albums[0] else folderName
+        val albumKeys = placed.map { it.track.albumKey }.distinct()
+        val singleAlbum = albumKeys.size == 1 && albumKeys[0] != null && albums.size == 1 && albums[0].isNotBlank()
+        val title = if (singleAlbum || (!mergedCds && albums.size == 1 && albums[0].isNotBlank())) albums[0] else folderName
         return Book(
             id = dir,
             title = title,

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{{ STATUS_LABELS[status] }} – Plex pomocník{% endblock %}
+{% block content %}
+<h1>{{ STATUS_LABELS[status] }} <span class="muted">({{ rows | length }})</span></h1>
+{% if rows %}
+<ul class="list">
+  {% for item, name in rows %}
+  <li><a href="{{ item_url(item.book_id) }}">
+    <span class="kind">{{ "Autor" if item.kind == "author" else "Kniha" }}</span>
+    <span class="name">{{ name }}</span>
+    {% if item.message %}<small class="muted">{{ item.message }}</small>{% endif %}
+  </a></li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">Nic tu není.</p>
+{% endif %}
+{% endblock %}

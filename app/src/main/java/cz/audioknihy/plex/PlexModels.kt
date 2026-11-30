@@ -19,6 +19,8 @@ data class PlexTrack(
     val lastViewedAtSec: Long?,
     /** Obrázek autora v Plexu (grandparentThumb). */
     val authorThumb: String? = null,
+    /** ratingKey alba v Plexu (parentRatingKey). */
+    val albumKey: String? = null,
 )
 
 /** Připojený server a vybraná knihovna. */

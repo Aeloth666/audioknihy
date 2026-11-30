@@ -18,13 +18,37 @@ fun track(
     viewOffsetMs: Long? = null,
     viewCount: Int = 0,
     lastViewedAtSec: Long? = null,
+    albumKey: String? = null,
 ) = PlexTrack(
     ratingKey = key, title = title, albumTitle = album, artist = artist, index = index,
     durationMs = durationMs, filePath = path, partKey = "/library/parts/$key/file",
     thumb = null, viewOffsetMs = viewOffsetMs, viewCount = viewCount, lastViewedAtSec = lastViewedAtSec,
+    albumKey = albumKey,
 )
 
 class BookGrouperTest {
+
+    @Test
+    fun cd_book_in_single_album_uses_album_title() {
+        val dir = "$ROOT/J. K. Rowling/HP7"
+        val t = "Harry Potter a relikvie smrti"
+        val books = BookGrouper.group(listOf(
+            track("$dir/CD1/01.mp3", album = t, albumKey = "10", index = 1),
+            track("$dir/CD2/01.mp3", album = t, albumKey = "10", index = 1),
+        ))
+        assertEquals(1, books.size)
+        assertEquals(t, books[0].title)
+    }
+
+    @Test
+    fun cd_book_across_albums_keeps_folder_name() {
+        val dir = "$ROOT/J. K. Rowling/HP7"
+        val books = BookGrouper.group(listOf(
+            track("$dir/CD1/01.mp3", album = "HP7 CD1", albumKey = "10", index = 1),
+            track("$dir/CD2/01.mp3", album = "HP7 CD2", albumKey = "11", index = 1),
+        ))
+        assertEquals("HP7", books[0].title)
+    }
 
     @Test
     fun cd_folders_merge_into_one_book() {

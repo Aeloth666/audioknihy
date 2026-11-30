@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Přehled</h1>
+{% if running %}
+<section class="card run">
+  <p class="strong">Probíhá běh…</p>
+  {% if progress.total %}
+  <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="{{ progress.total }}" aria-valuenow="{{ progress.done }}">
+    <div style="width: {{ progress.pct }}%"></div></div>
+  <p>{{ progress.done }} / {{ progress.total }}{% if progress.current %} · <span class="muted">{{ progress.current }}</span>{% endif %}</p>
+  {% else %}<p class="muted">{{ progress.current or "Načítám knihovnu z Plexu…" }}</p>{% endif %}
+</section>
+{% elif last %}
+  {% if last.ok is false %}
+  <p class="error">Poslední běh selhal ({{ last.started }}): {{ last.message }}</p>
+  {% elif last.ok %}
+  <p class="muted">Poslední běh {{ last.finished }}: {{ last.message }}</p>
+  {% endif %}
+{% else %}
+<p class="muted">Zatím neproběhl žádný běh. První běh jen zjistí stav knihovny a nic nezapíše.</p>
+{% endif %}
+
+<section class="grid">
+  {% for status in ["hotovo", "jiste", "ke_kontrole", "nenalezeno", "nelze_automaticky", "chyba_zdroje", "preskoceno"] %}
+  <a class="tile" href="/seznam/{{ status }}"><span class="n">{{ counts[status] }}</span><span>{{ STATUS_LABELS[status] }}</span></a>
+  {% endfor %}
+</section>
+
+{% if summary %}
+<h2>Stav knihovny v Plexu</h2>
+<section class="grid">
+  {% for key, label in summary_labels.items() %}{% if key in summary %}
+  <div class="tile plain"><span class="n">{{ summary[key] }}</span><span>{{ label }}</span></div>
+  {% endif %}{% endfor %}
+</section>
+{% endif %}
+
+<section class="actions">
+  <form method="post" action="/spustit"><button class="btn" type="submit"{% if running %} disabled{% endif %}>Spustit teď</button></form>
+  {% if not confirmed %}
+  <form method="post" action="/potvrdit"><button class="btn secondary" type="submit"{% if running %} disabled{% endif %}>Zapsat jisté shody</button></form>
+  <p class="muted">Dokud nepotvrdíte, pomocník do Plexu nic nezapisuje. Po potvrzení zapíše jisté shody a dál pracuje sám.</p>
+  {% endif %}
+  {% if not merge_verified %}
+  <p class="muted">Slučování alb čeká na ověření na jedné knize. Do té doby se zapisují jen knihy
+     v jednom albu; ověření spustíte skriptem <code>scripts/probe.py --merge</code> (viz README).</p>
+  {% endif %}
+</section>
+<p class="muted small"><a href="/knihovna">Změnit knihovnu</a></p>
+{% endblock %}

@@ -1,0 +1,42 @@
+name: plex-pomocnik
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/plex-pomocnik/**"
+      - ".github/workflows/plex-pomocnik.yml"
+  workflow_dispatch:
+
+env:
+  IMAGE: ghcr.io/aeloth666/plex-pomocnik
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run tests
+        working-directory: tools/plex-pomocnik
+        run: |
+          pip install ".[dev]"
+          python -m pytest -q
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: tools/plex-pomocnik
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:latest
+            ${{ env.IMAGE }}:${{ github.sha }}

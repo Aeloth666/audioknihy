@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<Container version="2">
+  <Name>plex-pomocnik</Name>
+  <Repository>ghcr.io/aeloth666/plex-pomocnik:latest</Repository>
+  <Registry>https://github.com/Aeloth666/audioknihy/pkgs/container/plex-pomocnik</Registry>
+  <Network>bridge</Network>
+  <Shell>sh</Shell>
+  <Privileged>false</Privileged>
+  <Support>https://github.com/Aeloth666/audioknihy/issues</Support>
+  <Project>https://github.com/Aeloth666/audioknihy</Project>
+  <Overview>Pomocník pro úklid audioknih v Plexu. Projde knihovnu, spojí rozdělená alba a doplní autory, názvy a obálky z databazeknih.cz. První spuštění pouze zmapuje knihovnu, změny se zapíšou až po potvrzení. Audio soubory se nikdy nemění. Určeno pouze pro domácí síť, bez přihlášení.</Overview>
+  <Category>MediaServer:Other Tools:</Category>
+  <WebUI>http://[IP]:[PORT:8765]/</WebUI>
+  <Icon>https://raw.githubusercontent.com/Aeloth666/audioknihy/main/art/icon-512.png</Icon>
+  <ExtraParams>--restart=unless-stopped</ExtraParams>
+  <Config Name="WebUI port" Target="8765" Default="8765" Mode="tcp" Description="Port webového rozhraní" Type="Port" Display="always" Required="true" Mask="false">8765</Config>
+  <Config Name="Config" Target="/config" Default="/mnt/user/appdata/plex-pomocnik" Mode="rw" Description="Databáze a nastavení" Type="Path" Display="always" Required="true" Mask="false">/mnt/user/appdata/plex-pomocnik</Config>
+  <Config Name="TZ" Target="TZ" Default="Europe/Prague" Mode="" Description="Časové pásmo" Type="Variable" Display="advanced" Required="false" Mask="false">Europe/Prague</Config>
+  <Config Name="PUID" Target="PUID" Default="99" Mode="" Description="ID uživatele (Unraid nobody)" Type="Variable" Display="advanced" Required="false" Mask="false">99</Config>
+  <Config Name="PGID" Target="PGID" Default="100" Mode="" Description="ID skupiny (Unraid users)" Type="Variable" Display="advanced" Required="false" Mask="false">100</Config>
+</Container>

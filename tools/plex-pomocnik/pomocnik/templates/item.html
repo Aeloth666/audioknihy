@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}{{ name }} – Plex pomocník{% endblock %}
+{% block content %}
+<p class="muted small"><a href="/seznam/{{ item.status }}">← {{ STATUS_LABELS.get(item.status, item.status) }}</a></p>
+<h1 class="wrap">{{ name }}</h1>
+<p><span class="badge">{{ STATUS_LABELS.get(item.status, item.status) }}</span>
+  {% if item.manual %}<span class="badge">ruční volba</span>{% endif %}
+  <span class="muted small">{{ updated }}</span></p>
+{% if item.message %}<p class="note">{{ item.message }}</p>{% endif %}
+{% if item.match_url %}<p class="small wrap">Zvoleno: <a href="{{ item.match_url }}" target="_blank" rel="noopener noreferrer">{{ item.match_url }}</a></p>{% endif %}
+
+<h2>Kandidáti</h2>
+{% if candidates %}
+<ul class="cands">
+  {% for c in candidates %}
+  <li class="cand">
+    {% set img = c.cover or c.photo %}
+    {% if img %}<img src="/obal?u={{ img | urlencode }}" alt="" loading="lazy">{% else %}<div class="noimg"></div>{% endif %}
+    <div class="info">
+      <a class="strong wrap" href="{{ c.url }}" target="_blank" rel="noopener noreferrer">{{ c.title or c.name }}</a>
+      {% if c.people %}<span class="muted wrap">{{ c.people }}</span>{% endif %}
+      {% if c.year %}<span class="muted">{{ c.year }}</span>{% endif %}
+      {% if c.score is not none %}<span class="muted small">shoda {{ (c.score * 100) | round | int }} %</span>{% endif %}
+      <form method="post" action="{{ item_url(item.book_id, 'pouzit') }}">
+        <input type="hidden" name="url" value="{{ c.url }}">
+        <button class="btn" type="submit">Použít</button></form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="muted">Žádní kandidáti. Zkuste vlastní hledání.</p>
+{% endif %}
+
+<h2>Vlastní hledání</h2>
+<form method="post" action="{{ item_url(item.book_id, 'hledat') }}" class="search">
+  <input type="search" name="q" value="{{ query }}" aria-label="Hledat v Databázi knih">
+  <button class="btn" type="submit">Hledat</button>
+</form>
+
+<section class="actions">
+  <form method="post" action="{{ item_url(item.book_id, 'preskocit') }}"><button class="btn secondary" type="submit">Přeskočit</button></form>
+  {% if can_revert %}
+  <form method="post" action="{{ item_url(item.book_id, 'vratit') }}"><button class="btn danger" type="submit">Vrátit</button></form>
+  {% endif %}
+</section>
+{% endblock %}

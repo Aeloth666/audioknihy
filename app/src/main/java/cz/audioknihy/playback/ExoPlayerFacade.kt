@@ -69,6 +69,12 @@ class ExoPlayerFacade(context: Context) : PlayerFacade {
     /** Chyba přehrávání (typicky nedostupný server po změně sítě). */
     var onError: (androidx.media3.common.PlaybackException) -> Unit = {}
 
+    /** Přehrávání zastavil systém: trvalá ztráta zvuku (hovor) nebo odpojení sluchátek. */
+    var onSystemPause: () -> Unit = {}
+
+    /** Uživatel spustil nebo zastavil přehrávání (tlačítko, notifikace, auto). */
+    var onUserPlayPause: () -> Unit = {}
+
     init {
         exo.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
@@ -81,6 +87,15 @@ class ExoPlayerFacade(context: Context) : PlayerFacade {
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
                 if (!isPlaying && !exo.playWhenReady) onStoppedPlaying()
+            }
+
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                when (reason) {
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS,
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_BECOMING_NOISY ->
+                        if (!playWhenReady) onSystemPause()
+                    Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST -> onUserPlayPause()
+                }
             }
         })
     }

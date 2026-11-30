@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Knihovna – Plex pomocník{% endblock %}
+{% block content %}
+<h1>Knihovna s audioknihami</h1>
+{% if sections %}
+<form method="post" action="/knihovna" class="choices">
+  {% for key, title, paths in sections %}
+  <button class="btn choice{% if key == current %} current{% endif %}" type="submit" name="section" value="{{ key }}">
+    <span>{{ title }}</span><small>{{ paths | join(", ") }}</small></button>
+  {% endfor %}
+</form>
+{% else %}
+<p class="muted">Na serveru není žádná hudební knihovna.</p>
+{% endif %}
+<p><a class="btn secondary" href="/prihlaseni">Přihlásit znovu / jiný server</a></p>
+{% endblock %}

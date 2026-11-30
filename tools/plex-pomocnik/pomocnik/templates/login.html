@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Přihlášení – Plex pomocník{% endblock %}
+{% block content %}
+<h1>Přihlášení k Plexu</h1>
+{% if step == "pin" %}
+  <section class="card">
+    <p>Otevřete přihlášení Plexu v nové záložce a potvrďte přístup pro Plex pomocníka:</p>
+    <p><a class="btn" href="{{ link }}" target="_blank" rel="noopener">Otevřít přihlášení Plexu</a></p>
+    <p class="muted">Tato stránka se sama obnovuje, dokud přihlášení nedokončíte.</p>
+  </section>
+  <form method="post" action="/prihlaseni"><input type="hidden" name="akce" value="pin">
+    <button class="btn secondary" type="submit">Nový kód</button></form>
+{% elif step == "probing" %}
+  <section class="card">
+    <p>Přihlášení proběhlo. Hledám váš server Plex…</p>
+    <p class="muted">Může to trvat až minutu. Stránka se sama obnovuje.</p>
+  </section>
+{% elif step == "server" %}
+  <section class="card">
+    <p>Vyberte server Plex:</p>
+    <form method="post" action="/prihlaseni" class="choices">
+      <input type="hidden" name="akce" value="server">
+      {% for i, name, url in servers %}
+      <button class="btn choice" type="submit" name="server" value="{{ i }}">
+        <span>{{ name }}</span><small>{{ url }}</small></button>
+      {% endfor %}
+    </form>
+  </section>
+{% else %}
+  <section class="card">
+    <p>Pomocník potřebuje přístup k vašemu serveru Plex. Po kliknutí dostanete odkaz
+       na přihlašovací stránku Plexu.</p>
+    <form method="post" action="/prihlaseni"><input type="hidden" name="akce" value="pin">
+      <button class="btn" type="submit">Přihlásit se k Plexu</button></form>
+  </section>
+{% endif %}
+{% endblock %}
